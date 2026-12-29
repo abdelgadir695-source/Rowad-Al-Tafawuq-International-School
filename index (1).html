@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rowad Al-Tafawuq International School — Cambridge Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fafa',
+                            100: '#d9f2f2',
+                            500: '#2E8B8B',
+                            600: '#1E6B6B',
+                            700: '#165252',
+                            800: '#124141',
+                            900: '#0d3131',
+                        },
+                        cream: '#FBF9F5',
+                        coral: '#E06D53',
+                        gold: {
+                            300: '#fcd34d',
+                            400: '#fbbf24',
+                            500: '#d97706',
+                            600: '#b45309',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #FBF9F5;
+            color: #1E293B;
+        }
+        .school-title {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1E6B6B 0%, #2E8B8B 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .nav-item {
+            transition: all 0.2s ease;
+        }
+        .nav-item.active {
+            background: linear-gradient(135deg, #1E6B6B 0%, #2E8B8B 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px -2px rgba(30, 107, 107, 0.28);
+        }
+        .nav-item.active i {
+            color: #ffffff;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                font-size: 11pt;
+            }
+            .print-only-header {
+                display: block !important;
+            }
+            .tab-section {
+                display: none !important;
+            }
+            .tab-section.active-print {
+                display: block !important;
+            }
+            .main-wrapper {
+                margin-left: 0 !important;
+                padding: 0 !important;
+            }
+            table {
+                border-collapse: collapse !important;
+                width: 100% !important;
+            }
+            th, td {
+                border: 1px solid #cbd5e1 !important;
+            }
+            .page-break-avoid {
+                break-inside: avoid;
+            }
+        }
+        .print-only-header {
+            display: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex bg-[#FBF9F5] text-slate-800">
+
+    <!-- Mobile Overlay -->
+    <div id="sidebar-overlay" onclick="toggleSidebar(false)" class="no-print fixed inset-0 bg-slate-900/40 z-40 hidden lg:hidden backdrop-blur-xs"></div>
+
+    <!-- Left Sidebar Navigation -->
+    <aside id="sidebar" class="no-print fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-white border-r border-slate-200/80 shadow-sm flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+        <!-- Brand Header -->
+        <div class="p-5 border-b border-slate-100">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#1E6B6B] to-[#2E8B8B] text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">
+                        RT
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="school-title text-sm font-extrabold leading-tight tracking-tight">
+                            Rowad Al-Tafawuq
+                        </h1>
+                        <p class="text-[11px] font-semibold text-slate-500">International School</p>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="mt-3 flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-teal-50 text-[#1E6B6B] border border-teal-200/70">
+                    Cambridge • KG1–G12
+                </span>
+                <span id="sync-status-pill" class="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Local Mode
+                </span>
+            </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+            <p class="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Overview</p>
+            <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-item active w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50">
+                <i data-lucide="layout-dashboard" class="w-4 h-4 text-[#1E6B6B]"></i> Executive Dashboard
+            </button>
+            <button type="button" data-tab="thursday-report" onclick="switchTab('thursday-report')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50">
+                <i data-lucide="file-bar-chart-2" class="w-4 h-4 text-amber-600"></i> Thursday Executive Report
+            </button>
+
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Admissions & Students</p>
+            <button type="button" data-tab="admissions" onclick="switchTab('admissions')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50">
+                <i data-lucide="user-plus" class="w-4 h-4 text-[#1E6B6B]"></i> Admissions & CRM
+            </button>
+            <button type="button" data-tab="guardians" onclick="switchTab('guardians')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50">
+                <i data-lucide="heart-handshake" class="w-4 h-4 text-[#1E6B6B]"></i> Guardians & Clients
+            </button>
+            <button type="button" data-tab="student-affairs" onclick="switchTab('student-affairs')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50">
+                <i data-lucide="clipboard-list" class="w-4 h-4 text-[#1E6B6B]"></i> Student Affairs & Absence
+            </button>
+
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Academics</p>
+            <button type="button" data-tab="teacher-portal" onclick="switchTab('teacher-portal')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50">
+                <i data-lucide="graduation-cap" class="w-4 h-4 text-[#1E6B6B]"></i> Teacher Portal & Pacing
+            </button>
+
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Finance & Admin</p>
+            <button type="button" data-tab="finance" onclick="switchTab('finance')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50">
+                <i data-lucide="wallet" class="w-4 h-4 text-[#1E6B6B]"></i> Finance & Planning
+            </button>
+            <button type="button" data-tab="admin-logs" onclick="switchTab('admin-logs')" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50">
+                <i data-lucide="shield-check" class="w-4 h-4 text-[#1E6B6B]"></i> Admin & Activity Logs
+            </button>
+        </nav>
+
+        <!-- Sidebar Footer Actions -->
+        <div class="p-3 border-t border-slate-100 space-y-2 bg-slate-50/50">
+            <button type="button" onclick="syncFromGoogleSheet(true)" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#1E6B6B] text-white hover:bg-[#165252] transition shadow-sm">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync Google Sheets
+            </button>
+            <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" onclick="printActiveSection()" class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl text-[11px] font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print PDF
+                </button>
+                <button type="button" onclick="resetDemoData()" class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl text-[11px] font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper flex-1 flex flex-col min-w-0">
+        <!-- Mobile Top Bar -->
+        <header class="no-print lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <button type="button" onclick="toggleSidebar(true)" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <h1 class="school-title text-sm font-extrabold truncate">Rowad Al-Tafawuq</h1>
+            </div>
+            <button type="button" onclick="switchTab('thursday-report')" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                Thu Report
+            </button>
+        </header>
+
+        <!-- Toast Notification -->
+        <div id="toast-banner" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-[#1E6B6B] text-white px-4 py-3 text-xs font-medium shadow-lg flex items-center gap-2.5">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-200 shrink-0"></i>
+            <span id="toast-message">Saved successfully.</span>
+        </div>
+
+        <!-- Content Container -->
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+            <!-- Official Print Letterhead -->
+            <div class="print-only-header border-b-2 border-[#1E6B6B] pb-4 mb-6">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-[#1E6B6B]">ROWAD AL-TAFAWUQ INTERNATIONAL SCHOOL</h1>
+                        <p class="text-xs font-bold text-amber-700 uppercase tracking-wider mt-0.5">
+                            British Curriculum • Cambridge Pathway (KG1 – Grade 12 / IGCSE)
+                        </p>
+                    </div>
+                    <div class="text-right text-xs text-slate-600">
+                        <p class="font-bold text-slate-900">Academic Year 2026–2027</p>
+                        <p id="print-date-label">Printed: Today</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1. EXECUTIVE DASHBOARD -->
+            <section id="tab-dashboard" class="tab-section space-y-6">
+                <div class="rounded-2xl bg-gradient-to-br from-[#1E6B6B] via-[#247878] to-[#2E8B8B] text-white p-6 sm:p-8 shadow-sm page-break-avoid">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-teal-50 border border-white/20">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Cambridge International Pathway (KG1 – G12)
+                        </span>
+                        <span class="text-xs text-teal-100 font-medium">Academic Session 2026–2027</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Rowad Al-Tafawuq International School</h2>
+                    <p class="text-xs sm:text-sm text-teal-50/90 mt-1 max-w-3xl">
+                        Centralized management hub synced with Google Sheets for Admissions, Guardians, Student Affairs, Teacher Pacing, Finance, and the Thursday Executive Report.
+                    </p>
+                </div>
+
+                <!-- KPIs -->
+                <div id="dashboard-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+                <!-- Quick Access Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 no-print">
+                    <button type="button" onclick="switchTab('admissions')" class="text-left bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-[#2E8B8B] transition shadow-sm group">
+                        <div class="w-9 h-9 rounded-xl bg-teal-50 text-[#1E6B6B] flex items-center justify-center mb-3">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-900 group-hover:text-[#1E6B6B]">Admissions & Registration</h3>
+                        <p class="text-xs text-slate-500 mt-1">Manage students, residence, ID/passport, and previous school history.</p>
+                    </button>
+                    <button type="button" onclick="switchTab('finance')" class="text-left bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-[#2E8B8B] transition shadow-sm group">
+                        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center mb-3">
+                            <i data-lucide="wallet" class="w-4 h-4"></i>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-900 group-hover:text-[#1E6B6B]">Finance & Financial Planning</h3>
+                        <p class="text-xs text-slate-500 mt-1">Track Tuition/Programs/Trips revenues, expenses, and staff advances.</p>
+                    </button>
+                    <button type="button" onclick="switchTab('thursday-report')" class="text-left bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-[#2E8B8B] transition shadow-sm group">
+                        <div class="w-9 h-9 rounded-xl bg-rose-50 text-[#E06D53] flex items-center justify-center mb-3">
+                            <i data-lucide="file-bar-chart-2" class="w-4 h-4"></i>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-900 group-hover:text-[#1E6B6B]">Thursday Executive Report</h3>
+                        <p class="text-xs text-slate-500 mt-1">Consolidated weekly KPIs, compliance alerts, and print-ready PDF.</p>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 2. THURSDAY EXECUTIVE REPORT -->
+            <section id="tab-thursday-report" class="tab-section hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm no-print">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Thursday Weekly Executive Report &amp; Decision Hub</h2>
+                        <p class="text-xs text-slate-500">Live snapshot of academic compliance, attendance, and financial position</p>
+                    </div>
+                    <button type="button" onclick="printActiveSection()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#1E6B6B] text-white hover:bg-[#165252] transition">
+                        <i data-lucide="printer" class="w-4 h-4"></i> Print Thursday Report PDF
+                    </button>
+                </div>
+                <div id="thursday-report-content" class="space-y-6"></div>
+            </section>
+
+            <!-- 3. ADMISSIONS & CRM -->
+            <section id="tab-admissions" class="tab-section hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm no-print">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Admissions, Registration &amp; Parent CRM</h2>
+                        <p class="text-xs text-slate-500">Synced with the <code class="bg-slate-100 px-1 rounded">Students</code> sheet in Google Sheets</p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <select id="filter-grade-admissions" onchange="renderAdmissions()" class="px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50">
+                            <option value="ALL">All Stages (KG1–G12)</option>
+                            <option value="KG1">KG1</option>
+                            <option value="KG2">KG2</option>
+                            <option value="Grade 1">Grade 1</option>
+                            <option value="Grade 2">Grade 2</option>
+                            <option value="Grade 3">Grade 3</option>
+                            <option value="Grade 4">Grade 4</option>
+                            <option value="Grade 5">Grade 5</option>
+                            <option value="Grade 6">Grade 6</option>
+                            <option value="Grade 7">Grade 7</option>
+                            <option value="Grade 8">Grade 8</option>
+                            <option value="Grade 9 (Pre-IGCSE)">Grade 9 (Pre-IGCSE)</option>
+                            <option value="Grade 10 (IGCSE)">Grade 10 (IGCSE)</option>
+                            <option value="Grade 11 (IGCSE)">Grade 11 (IGCSE)</option>
+                            <option value="Grade 12 (IGCSE)">Grade 12 (IGCSE)</option>
+                        </select>
+                        <button type="button" onclick="openModal('student-modal')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#1E6B6B] text-white hover:bg-[#165252] transition">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i> Register Student
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                                    <th class="py-3 px-4">Student</th>
+                                    <th class="py-3 px-4">Stage</th>
+                                    <th class="py-3 px-4">Guardian &amp; Phone</th>
+                                    <th class="py-3 px-4">Residence</th>
+                                    <th class="py-3 px-4">ID / Passport</th>
+                                    <th class="py-3 px-4">Previous School</th>
+                                    <th class="py-3 px-4">Status</th>
+                                    <th class="py-3 px-4 no-print">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admissions-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. GUARDIANS & CLIENTS -->
+            <section id="tab-guardians" class="tab-section hidden space-y-6">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <h2 class="text-lg font-bold text-slate-900">Guardians &amp; Clients Directory</h2>
+                    <p class="text-xs text-slate-500">Consolidated parent profiles auto-generated from registered students</p>
+                </div>
+                <div id="guardians-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </section>
+
+            <!-- 5. STUDENT AFFAIRS & ABSENCE -->
+            <section id="tab-student-affairs" class="tab-section hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm no-print">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Student Affairs: Attendance, Absence &amp; Leave Notes</h2>
+                        <p class="text-xs text-slate-500">Synced with the <code class="bg-slate-100 px-1 rounded">StudentAffairs</code> sheet • Single-page Today's Absence + Leave log</p>
+                    </div>
+                    <button type="button" onclick="openModal('affairs-modal')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#1E6B6B] text-white hover:bg-[#165252] transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Log Absence / Leave / Program
+                    </button>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                                    <th class="py-3 px-4">Type</th>
+                                    <th class="py-3 px-4">Student &amp; Stage</th>
+                                    <th class="py-3 px-4">Phone</th>
+                                    <th class="py-3 px-4">Leave Category</th>
+                                    <th class="py-3 px-4">Comment</th>
+                                    <th class="py-3 px-4">Date</th>
+                                    <th class="py-3 px-4">Status</th>
+                                    <th class="py-3 px-4 no-print">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="affairs-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. TEACHER PORTAL & PACING -->
+            <section id="tab-teacher-portal" class="tab-section hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm no-print">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Teacher Portal, 50/50 Book Pacing &amp; Weekly Activities</h2>
+                        <p class="text-xs text-slate-500">Synced with <code class="bg-slate-100 px-1 rounded">AcademicPlans</code> • Weekly plans, remedial support &amp; ≥2 activities/week rule</p>
+                    </div>
+                    <button type="button" onclick="openModal('academic-modal')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#1E6B6B] text-white hover:bg-[#165252] transition">
+                        <i data-lucide="calendar-plus" class="w-4 h-4"></i> Add Plan / Activity
+                    </button>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                                    <th class="py-3 px-4">Type</th>
+                                    <th class="py-3 px-4">Teacher</th>
+                                    <th class="py-3 px-4">Stage &amp; Subject</th>
+                                    <th class="py-3 px-4">Term / Week / Book</th>
+                                    <th class="py-3 px-4">Details &amp; Notes</th>
+                                    <th class="py-3 px-4">Status</th>
+                                    <th class="py-3 px-4 no-print">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="academic-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. FINANCE & PLANNING -->
+            <section id="tab-finance" class="tab-section hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm no-print">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Finance &amp; Financial Planning</h2>
+                        <p class="text-xs text-slate-500">Synced with <code class="bg-slate-100 px-1 rounded">FinanceRevenues</code>, <code class="bg-slate-100 px-1 rounded">FinanceExpenses</code> &amp; <code class="bg-slate-100 px-1 rounded">FinanceAdvances</code></p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" onclick="openModal('revenue-modal')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#1E6B6B] text-white hover:bg-[#165252] transition">+ Revenue</button>
+                        <button type="button" onclick="openModal('expense-modal')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-600 text-white hover:bg-amber-700 transition">+ Expense</button>
+                        <button type="button" onclick="openModal('advance-modal')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#E06D53] text-white hover:opacity-90 transition">+ Advance</button>
+                    </div>
+                </div>
+
+                <div id="finance-summary-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+                <!-- Sub-tabs -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="flex border-b border-slate-200 px-4 pt-3 gap-2 no-print overflow-x-auto">
+                        <button type="button" onclick="switchFinanceTab('revenues')" id="fin-tab-revenues" class="fin-subtab px-4 py-2 text-xs font-bold border-b-2 border-[#1E6B6B] text-[#1E6B6B]">Revenues (Tuition/Programs/Trips)</button>
+                        <button type="button" onclick="switchFinanceTab('expenses')" id="fin-tab-expenses" class="fin-subtab px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800">Expenses &amp; Requirements</button>
+                        <button type="button" onclick="switchFinanceTab('advances')" id="fin-tab-advances" class="fin-subtab px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800">Staff Advances</button>
+                    </div>
+                    <div id="finance-table-container" class="overflow-x-auto p-0"></div>
+                </div>
+            </section>
+
+            <!-- 8. ADMIN LOGS -->
+            <section id="tab-admin-logs" class="tab-section hidden space-y-6">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <h2 class="text-lg font-bold text-slate-900">Admin &amp; Activity Logs</h2>
+                    <p class="text-xs text-slate-500">Synced with the <code class="bg-slate-100 px-1 rounded">AdminLogs</code> sheet in Google Sheets</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                                    <th class="py-3 px-4">Timestamp</th>
+                                    <th class="py-3 px-4">Actor &amp; Role</th>
+                                    <th class="py-3 px-4">Module</th>
+                                    <th class="py-3 px-4">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-logs-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODALS                                                    -->
+    <!-- ========================================================= -->
+
+    <!-- Student Modal -->
+    <div id="student-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base font-bold text-slate-900">Register / Add Student</h3>
+                <button type="button" onclick="closeModal('student-modal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveStudentForm(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <input name="name" required placeholder="Student Full Name" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200">
+                <select name="stage" required class="px-3 py-2 rounded-xl border border-slate-200">
+                    <option value="KG1">KG1</option><option value="KG2">KG2</option>
+                    <option value="Grade 1">Grade 1</option><option value="Grade 2">Grade 2</option>
+                    <option value="Grade 3">Grade 3</option><option value="Grade 4">Grade 4</option>
+                    <option value="Grade 5">Grade 5</option><option value="Grade 6">Grade 6</option>
+                    <option value="Grade 7">Grade 7</option><option value="Grade 8">Grade 8</option>
+                    <option value="Grade 9 (Pre-IGCSE)">Grade 9 (Pre-IGCSE)</option>
+                    <option value="Grade 10 (IGCSE)">Grade 10 (IGCSE)</option>
+                    <option value="Grade 11 (IGCSE)">Grade 11 (IGCSE)</option>
+                    <option value="Grade 12 (IGCSE)">Grade 12 (IGCSE)</option>
+                </select>
+                <select name="status" class="px-3 py-2 rounded-xl border border-slate-200">
+                    <option value="Enrolled">Enrolled</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Interview">Interview</option>
+                </select>
+                <input name="guardian" required placeholder="Guardian / Parent Name" class="px-3 py-2 rounded-xl border border-slate-200">
+                <input name="phone" required placeholder="Phone Number" class="px-3 py-2 rounded-xl border border-slate-200">
+                <input name="residence" placeholder="Residence / Housing Location" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200">
+                <select name="idType" class="px-3 py-2 rounded-xl border border-slate-200">
+                    <option value="Iqama">Iqama</option>
+                    <option value="Passport">Passport</option>
+                    <option value="National ID">National ID</option>
+                </select>
+                <input name="idNumber" placeholder="ID / Passport Number" class="px-3 py-2 rounded-xl border border-slate-200">
+                <input name="prevSchool" placeholder="Previous School" class="px-3 py-2 rounded-xl border border-slate-200">
+                <input name="prevGrades" placeholder="Previous Grades / Terms" class="px-3 py-2 rounded-xl border border-slate-200">
+                <textarea name="notes" rows="2" placeholder="CRM / Notes" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200"></textarea>
+                <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('student-modal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#1E6B6B] text-white font-semibold">Save &amp; Sync</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Student Affairs Modal -->
+    <div id="affairs-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base font-bold text-slate-900">Log Student Affairs Record</h3>
+                <button type="button" onclick="closeModal('affairs-modal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveAffairsForm(event)" class="space-y-3 text-xs">
+                <select name="recordType" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                    <option value="Absence">Absence</option>
+                    <option value="Leave">Leave / Permission</option>
+                    <option value="External Program">External Program / Trip</option>
+                </select>
+                <input name="studentName" required placeholder="Student Full Name" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <input name="stage" required placeholder="Grade / Stage" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <input name="phone" placeholder="Parent Phone Number" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <select name="leaveType" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                    <option value="Medical">Medical</option>
+                    <option value="Other">Other</option>
+                </select>
+                <input name="date" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <textarea name="comment" rows="2" placeholder="Comment / Details" class="w-full px-3 py-2 rounded-xl border border-slate-200"></textarea>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('affairs-modal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#1E6B6B] text-white font-semibold">Save &amp; Sync</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Academic Plan Modal -->
+    <div id="academic-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base font-bold text-slate-900">Add Academic Plan / Activity</h3>
+                <button type="button" onclick="closeModal('academic-modal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveAcademicForm(event)" class="space-y-3 text-xs">
+                <select name="type" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                    <option value="Weekly Lesson Plan">Weekly Lesson Plan</option>
+                    <option value="50/50 Book Pacing">50/50 Book Pacing</option>
+                    <option value="Remedial Plan">Remedial / Support Plan</option>
+                    <option value="Class Activity">Weekly Class Activity</option>
+                </select>
+                <input name="teacher" required placeholder="Teacher Name" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <input name="stage" required placeholder="Grade / Stage" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <input name="subject" required placeholder="Subject" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <select name="term" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                    <option value="Term 1 (50%)">Term 1 (50%)</option>
+                    <option value="Term 2 (50%)">Term 2 (50%)</option>
+                </select>
+                <input name="weekOrBook" placeholder="Week # / Book Title" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <textarea name="detail1" rows="2" placeholder="Objectives / Activity Details" class="w-full px-3 py-2 rounded-xl border border-slate-200"></textarea>
+                <input name="detail2" placeholder="Resource Link / Target Students" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('academic-modal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#1E6B6B] text-white font-semibold">Save &amp; Sync</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Revenue Modal -->
+    <div id="revenue-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base font-bold text-slate-900">Record Revenue</h3>
+                <button type="button" onclick="closeModal('revenue-modal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveRevenueForm(event)" class="space-y-3 text-xs">
+                <input name="studentName" required placeholder="Student Name" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <input name="stage" required placeholder="Grade / Stage" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <select name="category" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                    <option value="Tuition">Tuition</option>
+                    <option value="Programs">Programs</option>
+                    <option value="Trips">Trips</option>
+                </select>
+                <div class="grid grid-cols-2 gap-2">
+                    <input name="amount" type="number" step="0.01" required placeholder="Total Amount (SAR)" class="px-3 py-2 rounded-xl border border-slate-200">
+                    <input name="paid" type="number" step="0.01" required placeholder="Paid (SAR)" class="px-3 py-2 rounded-xl border border-slate-200">
+                </div>
+                <input name="date" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <input name="notes" placeholder="Notes / Receipt #" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('revenue-modal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#1E6B6B] text-white font-semibold">Save &amp; Sync</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Expense Modal -->
+    <div id="expense-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base font-bold text-slate-900">Record Expense / Requirement</h3>
+                <button type="button" onclick="closeModal('expense-modal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveExpenseForm(event)" class="space-y-3 text-xs">
+                <input name="title" required placeholder="Item / Expense Title" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <select name="category" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                    <option value="Stationery / A4 Paper">Stationery / A4 Paper</option>
+                    <option value="Office Hardware / Furniture">Office Hardware / Furniture</option>
+                    <option value="Maintenance">Maintenance</option>
+                    <option value="Operations">Operations</option>
+                </select>
+                <input name="amount" type="number" step="0.01" required placeholder="Amount (SAR)" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <select name="status" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                    <option value="Paid">Paid</option>
+                    <option value="Pending">Pending</option>
+                </select>
+                <input name="date" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <input name="notes" placeholder="Notes / Vendor" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('expense-modal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 text-white font-semibold">Save &amp; Sync</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Advance Modal -->
+    <div id="advance-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base font-bold text-slate-900">Record Staff Advance</h3>
+                <button type="button" onclick="closeModal('advance-modal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveAdvanceForm(event)" class="space-y-3 text-xs">
+                <input name="recipient" required placeholder="Staff / Recipient Name" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <input name="roleOrDept" placeholder="Role / Department" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <div class="grid grid-cols-2 gap-2">
+                    <input name="amount" type="number" step="0.01" required placeholder="Advance Amount (SAR)" class="px-3 py-2 rounded-xl border border-slate-200">
+                    <input name="repaid" type="number" step="0.01" value="0" placeholder="Repaid (SAR)" class="px-3 py-2 rounded-xl border border-slate-200">
+                </div>
+                <input name="date" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <input name="notes" placeholder="Repayment Plan / Notes" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('advance-modal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#E06D53] text-white font-semibold">Save &amp; Sync</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- APPLICATION LOGIC & GOOGLE SHEETS SYNC                    -->
+    <!-- ========================================================= -->
+    <script>
+        const ROWAD_SHEET_CONFIG = {
+            webAppUrl: "https://script.google.com/macros/s/AKfycbx5xP7Wv9oLBDxVyGZ8zIAVbSx9drS9HUPNNEIQewdUycPRpYhk7zN-Fw3TnFegQ44Hsw/exec",
+            storageKey: "rowad_al_tafawuq_state_v2",
+            syncQueueKey: "rowad_al_tafawuq_sync_queue_v2"
+        };
+
+        const DEFAULT_STATE = {
+            Students: [
+                {
+                    id: "STU-101", name: "Reeman Al-Shaikh", stage: "KG2",
+                    guardian: "Al-Shaikh Dafalaa", phone: "0500000101",
+                    residence: "Al-Aziziyah, Madinah", idType: "Iqama", idNumber: "2400101010",
+                    prevSchool: "Early Learning Nursery", prevGrades: "KG1", status: "Enrolled",
+                    notes: "Active learner", updatedAt: new Date().toISOString()
+                }
+            ],
+            FinanceRevenues: [
+                {
+                    id: "REV-101", studentName: "Reeman Al-Shaikh", stage: "KG2",
+                    category: "Tuition", amount: 8000, paid: 5000, balance: 3000,
+                    status: "Partial", date: "2026-12-01", notes: "Term 1 installment"
+                }
+            ],
+            FinanceExpenses: [
+                {
+                    id: "EXP-101", title: "A4 Copy Paper (10 Cartons)", category: "Stationery / A4 Paper",
+                    amount: 750, status: "Paid", date: "2026-12-05", notes: "Branch supervision office"
+                }
+            ],
+            FinanceAdvances: [
+                {
+                    id: "ADV-101", recipient: "Staff Member Sample", roleOrDept: "Academics",
+                    amount: 1500, repaid: 500, remaining: 1000, status: "Open",
+                    date: "2026-12-10", notes: "Monthly salary deduction"
+                }
+            ],
+            AcademicPlans: [
+                {
+                    id: "ACA-101", type: "Class Activity", teacher: "Ms. Awatif Nosor",
+                    stage: "KG1", subject: "English", term: "Term 1 (50%)",
+                    weekOrBook: "Week 10", detail1: "Phonics & storytelling circle",
+                    detail2: "Flashcards & audio", status: "Completed", updatedAt: new Date().toISOString()
+                }
+            ],
+            StudentAffairs: [
+                {
+                    id: "AFF-101", recordType: "Leave", studentName: "Reeman Al-Shaikh",
+                    stage: "KG2", phone: "0500000101", leaveType: "Medical",
+                    comment: "Dental checkup permission", date: "2026-12-28", status: "Approved"
+                }
+            ],
+            AdminLogs: [
+                {
+                    id: "LOG-101", actor: "System", role: "Admin",
+                    action: "Initialized Rowad Al-Tafawuq portal", module: "System",
+                    timestamp: new Date().toISOString()
+                }
+            ]
+        };
+
+        let APP_STATE = loadLocalState();
+        let activeTab = "dashboard";
+        let activeFinanceTab = "revenues";
+
+        function loadLocalState() {
+            try {
+                const raw = localStorage.getItem(ROWAD_SHEET_CONFIG.storageKey);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        Students: Array.isArray(parsed.Students) ? parsed.Students : [],
+                        FinanceRevenues: Array.isArray(parsed.FinanceRevenues) ? parsed.FinanceRevenues : [],
+                        FinanceExpenses: Array.isArray(parsed.FinanceExpenses) ? parsed.FinanceExpenses : [],
+                        FinanceAdvances: Array.isArray(parsed.FinanceAdvances) ? parsed.FinanceAdvances : [],
+                        AcademicPlans: Array.isArray(parsed.AcademicPlans) ? parsed.AcademicPlans : [],
+                        StudentAffairs: Array.isArray(parsed.StudentAffairs) ? parsed.StudentAffairs : [],
+                        AdminLogs: Array.isArray(parsed.AdminLogs) ? parsed.AdminLogs : []
+                    };
+                }
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+
+        function saveLocalState() {
+            localStorage.setItem(ROWAD_SHEET_CONFIG.storageKey, JSON.stringify(APP_STATE));
+        }
+
+        function setSyncPill(text, ok) {
+            const pill = document.getElementById("sync-status-pill");
+            if (!pill) return;
+            if (ok) {
+                pill.className = "inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200";
+                pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> ${text}`;
+            } else {
+                pill.className = "inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200";
+                pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> ${text}`;
+            }
+        }
+
+        function showToast(msg) {
+            const banner = document.getElementById("toast-banner");
+            const text = document.getElementById("toast-message");
+            text.textContent = msg;
+            banner.classList.remove("hidden");
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => banner.classList.add("hidden"), 3000);
+        }
+
+        function getLocalQueue() {
+            try { return JSON.parse(localStorage.getItem(ROWAD_SHEET_CONFIG.syncQueueKey) || "[]"); }
+            catch { return []; }
+        }
+
+        function setLocalQueue(queue) {
+            localStorage.setItem(ROWAD_SHEET_CONFIG.syncQueueKey, JSON.stringify(queue));
+        }
+
+        async function sendToGoogleSheet(payload) {
+            if (!ROWAD_SHEET_CONFIG.webAppUrl) return { ok: false, skipped: true };
+            try {
+                await fetch(ROWAD_SHEET_CONFIG.webAppUrl, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload)
+                });
+                setSyncPill("Synced", true);
+                return { ok: true };
+            } catch (err) {
+                const queue = getLocalQueue();
+                queue.push({ payload, queuedAt: new Date().toISOString() });
+                setLocalQueue(queue);
+                setSyncPill("Queued", false);
+                return { ok: false, error: err.message };
+            }
+        }
+
+        async function flushQueuedSheetWrites() {
+            const queue = getLocalQueue();
+            if (!queue.length) return;
+            const remaining = [];
+            for (const item of queue) {
+                try {
+                    await fetch(ROWAD_SHEET_CONFIG.webAppUrl, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify(item.payload)
+                    });
+                } catch {
+                    remaining.push(item);
+                }
+            }
+            setLocalQueue(remaining);
+        }
+
+        async function syncFromGoogleSheet(showFeedback = false) {
+            try {
+                setSyncPill("Syncing...", false);
+                await flushQueuedSheetWrites();
+                const res = await fetch(ROWAD_SHEET_CONFIG.webAppUrl, { method: "GET" });
+                const json = await res.json();
+                if (json && json.ok && json.data) {
+                    Object.keys(DEFAULT_STATE).forEach(sheet => {
+                        if (Array.isArray(json.data[sheet]) && json.data[sheet].length > 0) {
+                            APP_STATE[sheet] = json.data[sheet];
+                        }
+                    });
+                    saveLocalState();
+                    renderAll();
+                    setSyncPill("Sheets Live", true);
+                    if (showFeedback) showToast("Synced latest data from Google Sheets.");
+                } else {
+                    setSyncPill("Local Mode", false);
+                }
+            } catch (err) {
+                setSyncPill("Offline", false);
+                if (showFeedback) showToast("Could not reach Google Sheets. Showing local data.");
+            }
+        }
+
+        function logAction(moduleName, actionText) {
+            const entry = {
+                id: "LOG-" + Date.now(),
+                actor: "Admin",
+                role: "Director",
+                action: actionText,
+                module: moduleName,
+                timestamp: new Date().toISOString()
+            };
+            APP_STATE.AdminLogs.unshift(entry);
+            saveLocalState();
+            sendToGoogleSheet({ action: "upsert", sheet: "AdminLogs", record: entry });
+        }
+
+        function deleteRecord(sheetName, id) {
+            if (!confirm("Delete this record permanently?")) return;
+            APP_STATE[sheetName] = APP_STATE[sheetName].filter(r => String(r.id) !== String(id));
+            saveLocalState();
+            renderAll();
+            sendToGoogleSheet({ action: "delete", sheet: sheetName, id });
+            logAction(sheetName, `Deleted record ${id}`);
+            showToast("Record deleted.");
+        }
+
+        // Navigation & UI
+        function toggleSidebar(open) {
+            const sb = document.getElementById("sidebar");
+            const ov = document.getElementById("sidebar-overlay");
+            if (open) {
+                sb.classList.remove("-translate-x-full");
+                ov.classList.remove("hidden");
+            } else {
+                sb.classList.add("-translate-x-full");
+                ov.classList.add("hidden");
+            }
+        }
+
+        function switchTab(tabId) {
+            activeTab = tabId;
+            document.querySelectorAll(".tab-section").forEach(sec => {
+                sec.classList.add("hidden");
+                sec.classList.remove("active-print");
+            });
+            const target = document.getElementById("tab-" + tabId);
+            if (target) {
+                target.classList.remove("hidden");
+                target.classList.add("active-print");
+            }
+            document.querySelectorAll(".nav-item").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.tab === tabId);
+            });
+            toggleSidebar(false);
+            renderAll();
+        }
+
+        function switchFinanceTab(sub) {
+            activeFinanceTab = sub;
+            document.querySelectorAll(".fin-subtab").forEach(el => {
+                el.className = "fin-subtab px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800";
+            });
+            const active = document.getElementById("fin-tab-" + sub);
+            if (active) active.className = "fin-subtab px-4 py-2 text-xs font-bold border-b-2 border-[#1E6B6B] text-[#1E6B6B]";
+            renderFinance();
+        }
+
+        function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
+        function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+        function printActiveSection() {
+            document.getElementById("print-date-label").textContent = "Printed: " + new Date().toLocaleString();
+            document.querySelectorAll(".tab-section").forEach(sec => sec.classList.remove("active-print"));
+            const current = document.getElementById("tab-" + activeTab);
+            if (current) current.classList.add("active-print");
+            window.print();
+        }
+
+        function resetDemoData() {
+            if (!confirm("Reset local browser cache to demo defaults? (Google Sheets data will not be deleted.)")) return;
+            APP_STATE = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            saveLocalState();
+            renderAll();
+            showToast("Local demo data restored.");
+        }
+
+        // Form Submissions
+        function saveStudentForm(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const record = {
+                id: "STU-" + Date.now(),
+                name: fd.get("name"),
+                stage: fd.get("stage"),
+                guardian: fd.get("guardian"),
+                phone: fd.get("phone"),
+                residence: fd.get("residence") || "",
+                idType: fd.get("idType") || "",
+                idNumber: fd.get("idNumber") || "",
+                prevSchool: fd.get("prevSchool") || "",
+                prevGrades: fd.get("prevGrades") || "",
+                status: fd.get("status") || "Enrolled",
+                notes: fd.get("notes") || "",
+                updatedAt: new Date().toISOString()
+            };
+            APP_STATE.Students.unshift(record);
+            saveLocalState();
+            sendToGoogleSheet({ action: "upsert", sheet: "Students", record });
+            logAction("Students", `Registered student: ${record.name}`);
+            e.target.reset();
+            closeModal("student-modal");
+            renderAll();
+            showToast("Student saved and synced to Google Sheets.");
+        }
+
+        function saveAffairsForm(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const record = {
+                id: "AFF-" + Date.now(),
+                recordType: fd.get("recordType"),
+                studentName: fd.get("studentName"),
+                stage: fd.get("stage"),
+                phone: fd.get("phone") || "",
+                leaveType: fd.get("leaveType"),
+                comment: fd.get("comment") || "",
+                date: fd.get("date"),
+                status: "Logged"
+            };
+            APP_STATE.StudentAffairs.unshift(record);
+            saveLocalState();
+            sendToGoogleSheet({ action: "upsert", sheet: "StudentAffairs", record });
+            logAction("StudentAffairs", `Logged ${record.recordType} for ${record.studentName}`);
+            e.target.reset();
+            closeModal("affairs-modal");
+            renderAll();
+            showToast("Student Affairs record synced.");
+        }
+
+        function saveAcademicForm(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const record = {
+                id: "ACA-" + Date.now(),
+                type: fd.get("type"),
+                teacher: fd.get("teacher"),
+                stage: fd.get("stage"),
+                subject: fd.get("subject"),
+                term: fd.get("term"),
+                weekOrBook: fd.get("weekOrBook") || "",
+                detail1: fd.get("detail1") || "",
+                detail2: fd.get("detail2") || "",
+                status: "Active",
+                updatedAt: new Date().toISOString()
+            };
+            APP_STATE.AcademicPlans.unshift(record);
+            saveLocalState();
+            sendToGoogleSheet({ action: "upsert", sheet: "AcademicPlans", record });
+            logAction("AcademicPlans", `Added ${record.type} by ${record.teacher}`);
+            e.target.reset();
+            closeModal("academic-modal");
+            renderAll();
+            showToast("Academic plan saved and synced.");
+        }
+
+        function saveRevenueForm(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const amount = Number(fd.get("amount")) || 0;
+            const paid = Number(fd.get("paid")) || 0;
+            const balance = Math.max(0, amount - paid);
+            const record = {
+                id: "REV-" + Date.now(),
+                studentName: fd.get("studentName"),
+                stage: fd.get("stage"),
+                category: fd.get("category"),
+                amount, paid, balance,
+                status: balance === 0 ? "Paid" : (paid > 0 ? "Partial" : "Unpaid"),
+                date: fd.get("date"),
+                notes: fd.get("notes") || ""
+            };
+            APP_STATE.FinanceRevenues.unshift(record);
+            saveLocalState();
+            sendToGoogleSheet({ action: "upsert", sheet: "FinanceRevenues", record });
+            logAction("FinanceRevenues", `Recorded ${record.category} revenue: ${paid} SAR`);
+            e.target.reset();
+            closeModal("revenue-modal");
+            renderAll();
+            showToast("Revenue saved and synced.");
+        }
+
+        function saveExpenseForm(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const record = {
+                id: "EXP-" + Date.now(),
+                title: fd.get("title"),
+                category: fd.get("category"),
+                amount: Number(fd.get("amount")) || 0,
+                status: fd.get("status"),
+                date: fd.get("date"),
+                notes: fd.get("notes") || ""
+            };
+            APP_STATE.FinanceExpenses.unshift(record);
+            saveLocalState();
+            sendToGoogleSheet({ action: "upsert", sheet: "FinanceExpenses", record });
+            logAction("FinanceExpenses", `Recorded expense: ${record.title} (${record.amount} SAR)`);
+            e.target.reset();
+            closeModal("expense-modal");
+            renderAll();
+            showToast("Expense saved and synced.");
+        }
+
+        function saveAdvanceForm(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const amount = Number(fd.get("amount")) || 0;
+            const repaid = Number(fd.get("repaid")) || 0;
+            const remaining = Math.max(0, amount - repaid);
+            const record = {
+                id: "ADV-" + Date.now(),
+                recipient: fd.get("recipient"),
+                roleOrDept: fd.get("roleOrDept") || "",
+                amount, repaid, remaining,
+                status: remaining === 0 ? "Settled" : "Open",
+                date: fd.get("date"),
+                notes: fd.get("notes") || ""
+            };
+            APP_STATE.FinanceAdvances.unshift(record);
+            saveLocalState();
+            sendToGoogleSheet({ action: "upsert", sheet: "FinanceAdvances", record });
+            logAction("FinanceAdvances", `Recorded advance: ${record.recipient} (${amount} SAR)`);
+            e.target.reset();
+            closeModal("advance-modal");
+            renderAll();
+            showToast("Advance saved and synced.");
+        }
+
+        // Renderers
+        function fmtSAR(n) { return (Number(n) || 0).toLocaleString() + " SAR"; }
+
+        function renderDashboard() {
+            const totalStudents = APP_STATE.Students.length;
+            const totalRevPaid = APP_STATE.FinanceRevenues.reduce((s, r) => s + (Number(r.paid) || 0), 0);
+            const totalExp = APP_STATE.FinanceExpenses.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+            const activitiesCount = APP_STATE.AcademicPlans.filter(a => a.type === "Class Activity").length;
+
+            document.getElementById("dashboard-kpis").innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Enrolled Students</p>
+                    <p class="text-2xl font-extrabold text-slate-900 mt-1">${totalStudents}</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Collected Revenue</p>
+                    <p class="text-2xl font-extrabold text-[#1E6B6B] mt-1">${fmtSAR(totalRevPaid)}</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Expenses</p>
+                    <p class="text-2xl font-extrabold text-amber-600 mt-1">${fmtSAR(totalExp)}</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Weekly Activities</p>
+                    <p class="text-2xl font-extrabold text-slate-900 mt-1">${activitiesCount}</p>
+                </div>
+            `;
+        }
+
+        function renderThursdayReport() {
+            const totalRev = APP_STATE.FinanceRevenues.reduce((s, r) => s + (Number(r.paid) || 0), 0);
+            const totalExp = APP_STATE.FinanceExpenses.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+            const openAdv = APP_STATE.FinanceAdvances.reduce((s, r) => s + (Number(r.remaining) || 0), 0);
+            const net = totalRev - totalExp - openAdv;
+            const absenceCount = APP_STATE.StudentAffairs.filter(a => a.recordType === "Absence" || a.recordType === "Leave").length;
+            const activityCount = APP_STATE.AcademicPlans.filter(a => a.type === "Class Activity").length;
+
+            document.getElementById("thursday-report-content").innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <p class="text-[11px] font-bold uppercase text-slate-400">Net Cash Position</p>
+                        <p class="text-xl font-extrabold ${net >= 0 ? 'text-[#1E6B6B]' : 'text-rose-600'} mt-1">${fmtSAR(net)}</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <p class="text-[11px] font-bold uppercase text-slate-400">Students</p>
+                        <p class="text-xl font-extrabold text-slate-900 mt-1">${APP_STATE.Students.length}</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <p class="text-[11px] font-bold uppercase text-slate-400">Absence / Leave Logs</p>
+                        <p class="text-xl font-extrabold text-amber-600 mt-1">${absenceCount}</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <p class="text-[11px] font-bold uppercase text-slate-400">Class Activities Logged</p>
+                        <p class="text-xl font-extrabold text-slate-900 mt-1">${activityCount} <span class="text-xs font-medium text-slate-400">(Goal ≥2/wk)</span></p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <h3 class="text-sm font-bold text-slate-900 mb-3">Leadership Decisions &amp; Action Notes</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        All financial, academic, and student affairs figures above are pulled live from your linked Google Sheets database. Use <strong>Print Thursday Report PDF</strong> to export this executive brief.
+                    </p>
+                </div>
+            `;
+        }
+
+        function renderAdmissions() {
+            const filter = document.getElementById("filter-grade-admissions").value;
+            const rows = APP_STATE.Students.filter(s => filter === "ALL" || s.stage === filter);
+            const tbody = document.getElementById("admissions-tbody");
+            tbody.innerHTML = rows.length ? rows.map(s => `
+                <tr class="hover:bg-slate-50/70">
+                    <td class="py-3 px-4 font-bold text-slate-900">${s.name}</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-teal-50 text-[#1E6B6B] font-semibold">${s.stage}</span></td>
+                    <td class="py-3 px-4">${s.guardian}<div class="text-[11px] text-slate-400">${s.phone}</div></td>
+                    <td class="py-3 px-4">${s.residence || "—"}</td>
+                    <td class="py-3 px-4">${s.idType || ""} ${s.idNumber || "—"}</td>
+                    <td class="py-3 px-4">${s.prevSchool || "—"}<div class="text-[11px] text-slate-400">${s.prevGrades || ""}</div></td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">${s.status}</span></td>
+                    <td class="py-3 px-4 no-print">
+                        <button onclick="deleteRecord('Students', '${s.id}')" class="text-rose-600 hover:underline font-semibold">Delete</button>
+                    </td>
+                </tr>
+            `).join("") : `<tr><td colspan="8" class="py-8 text-center text-slate-400">No students found.</td></tr>`;
+        }
+
+        function renderGuardians() {
+            const grid = document.getElementById("guardians-grid");
+            grid.innerHTML = APP_STATE.Students.map(s => `
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-slate-900">${s.guardian}</h3>
+                        <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-teal-50 text-[#1E6B6B]">${s.stage}</span>
+                    </div>
+                    <p class="text-xs text-slate-600"><strong>Student:</strong> ${s.name}</p>
+                    <p class="text-xs text-slate-600"><strong>Phone:</strong> ${s.phone}</p>
+                    <p class="text-xs text-slate-600"><strong>Residence:</strong> ${s.residence || "—"}</p>
+                    <p class="text-xs text-slate-500"><strong>Previous School:</strong> ${s.prevSchool || "—"} ${s.prevGrades ? `(${s.prevGrades})` : ""}</p>
+                </div>
+            `).join("") || `<p class="text-xs text-slate-400">No guardian profiles yet.</p>`;
+        }
+
+        function renderAffairs() {
+            const tbody = document.getElementById("affairs-tbody");
+            tbody.innerHTML = APP_STATE.StudentAffairs.length ? APP_STATE.StudentAffairs.map(a => `
+                <tr class="hover:bg-slate-50/70">
+                    <td class="py-3 px-4 font-bold">${a.recordType}</td>
+                    <td class="py-3 px-4">${a.studentName}<div class="text-[11px] text-slate-400">${a.stage}</div></td>
+                    <td class="py-3 px-4">${a.phone || "—"}</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full ${a.leaveType === 'Medical' ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-700'} font-semibold">${a.leaveType}</span></td>
+                    <td class="py-3 px-4">${a.comment || "—"}</td>
+                    <td class="py-3 px-4">${a.date}</td>
+                    <td class="py-3 px-4">${a.status}</td>
+                    <td class="py-3 px-4 no-print">
+                        <button onclick="deleteRecord('StudentAffairs', '${a.id}')" class="text-rose-600 hover:underline font-semibold">Delete</button>
+                    </td>
+                </tr>
+            `).join("") : `<tr><td colspan="8" class="py-8 text-center text-slate-400">No Student Affairs records yet.</td></tr>`;
+        }
+
+        function renderAcademic() {
+            const tbody = document.getElementById("academic-tbody");
+            tbody.innerHTML = APP_STATE.AcademicPlans.length ? APP_STATE.AcademicPlans.map(p => `
+                <tr class="hover:bg-slate-50/70">
+                    <td class="py-3 px-4 font-bold text-[#1E6B6B]">${p.type}</td>
+                    <td class="py-3 px-4">${p.teacher}</td>
+                    <td class="py-3 px-4">${p.stage} — ${p.subject}</td>
+                    <td class="py-3 px-4">${p.term}<div class="text-[11px] text-slate-400">${p.weekOrBook}</div></td>
+                    <td class="py-3 px-4">${p.detail1}<div class="text-[11px] text-slate-400">${p.detail2}</div></td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">${p.status}</span></td>
+                    <td class="py-3 px-4 no-print">
+                        <button onclick="deleteRecord('AcademicPlans', '${p.id}')" class="text-rose-600 hover:underline font-semibold">Delete</button>
+                    </td>
+                </tr>
+            `).join("") : `<tr><td colspan="7" class="py-8 text-center text-slate-400">No academic plans yet.</td></tr>`;
+        }
+
+        function renderFinance() {
+            const totalRev = APP_STATE.FinanceRevenues.reduce((s, r) => s + (Number(r.paid) || 0), 0);
+            const totalDue = APP_STATE.FinanceRevenues.reduce((s, r) => s + (Number(r.balance) || 0), 0);
+            const totalExp = APP_STATE.FinanceExpenses.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+            const openAdv = APP_STATE.FinanceAdvances.reduce((s, r) => s + (Number(r.remaining) || 0), 0);
+
+            document.getElementById("finance-summary-cards").innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+                    <p class="text-[11px] font-bold uppercase text-slate-400">Collected</p>
+                    <p class="text-xl font-extrabold text-[#1E6B6B] mt-1">${fmtSAR(totalRev)}</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+                    <p class="text-[11px] font-bold uppercase text-slate-400">Pending Fees</p>
+                    <p class="text-xl font-extrabold text-amber-600 mt-1">${fmtSAR(totalDue)}</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+                    <p class="text-[11px] font-bold uppercase text-slate-400">Expenses</p>
+                    <p class="text-xl font-extrabold text-slate-900 mt-1">${fmtSAR(totalExp)}</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+                    <p class="text-[11px] font-bold uppercase text-slate-400">Open Advances</p>
+                    <p class="text-xl font-extrabold text-[#E06D53] mt-1">${fmtSAR(openAdv)}</p>
+                </div>
+            `;
+
+            const box = document.getElementById("finance-table-container");
+            if (activeFinanceTab === "revenues") {
+                box.innerHTML = `<table class="w-full text-left border-collapse">
+                    <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+                        <th class="py-3 px-4">Student</th><th class="py-3 px-4">Category</th><th class="py-3 px-4">Total</th><th class="py-3 px-4">Paid</th><th class="py-3 px-4">Balance</th><th class="py-3 px-4">Date</th><th class="py-3 px-4 no-print">Actions</th>
+                    </tr></thead>
+                    <tbody class="divide-y divide-slate-100 text-xs">
+                        ${APP_STATE.FinanceRevenues.map(r => `<tr>
+                            <td class="py-3 px-4 font-bold">${r.studentName} (${r.stage})</td>
+                            <td class="py-3 px-4">${r.category}</td>
+                            <td class="py-3 px-4">${fmtSAR(r.amount)}</td>
+                            <td class="py-3 px-4 text-[#1E6B6B] font-semibold">${fmtSAR(r.paid)}</td>
+                            <td class="py-3 px-4 text-amber-600">${fmtSAR(r.balance)}</td>
+                            <td class="py-3 px-4">${r.date}</td>
+                            <td class="py-3 px-4 no-print"><button onclick="deleteRecord('FinanceRevenues','${r.id}')" class="text-rose-600 font-semibold">Delete</button></td>
+                        </tr>`).join("")}
+                    </tbody></table>`;
+            } else if (activeFinanceTab === "expenses") {
+                box.innerHTML = `<table class="w-full text-left border-collapse">
+                    <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+                        <th class="py-3 px-4">Title</th><th class="py-3 px-4">Category</th><th class="py-3 px-4">Amount</th><th class="py-3 px-4">Status</th><th class="py-3 px-4">Date</th><th class="py-3 px-4 no-print">Actions</th>
+                    </tr></thead>
+                    <tbody class="divide-y divide-slate-100 text-xs">
+                        ${APP_STATE.FinanceExpenses.map(x => `<tr>
+                            <td class="py-3 px-4 font-bold">${x.title}</td>
+                            <td class="py-3 px-4">${x.category}</td>
+                            <td class="py-3 px-4 font-semibold">${fmtSAR(x.amount)}</td>
+                            <td class="py-3 px-4">${x.status}</td>
+                            <td class="py-3 px-4">${x.date}</td>
+                            <td class="py-3 px-4 no-print"><button onclick="deleteRecord('FinanceExpenses','${x.id}')" class="text-rose-600 font-semibold">Delete</button></td>
+                        </tr>`).join("")}
+                    </tbody></table>`;
+            } else {
+                box.innerHTML = `<table class="w-full text-left border-collapse">
+                    <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+                        <th class="py-3 px-4">Recipient</th><th class="py-3 px-4">Role/Dept</th><th class="py-3 px-4">Amount</th><th class="py-3 px-4">Repaid</th><th class="py-3 px-4">Remaining</th><th class="py-3 px-4">Date</th><th class="py-3 px-4 no-print">Actions</th>
+                    </tr></thead>
+                    <tbody class="divide-y divide-slate-100 text-xs">
+                        ${APP_STATE.FinanceAdvances.map(a => `<tr>
+                            <td class="py-3 px-4 font-bold">${a.recipient}</td>
+                            <td class="py-3 px-4">${a.roleOrDept}</td>
+                            <td class="py-3 px-4">${fmtSAR(a.amount)}</td>
+                            <td class="py-3 px-4 text-emerald-700">${fmtSAR(a.repaid)}</td>
+                            <td class="py-3 px-4 text-[#E06D53] font-semibold">${fmtSAR(a.remaining)}</td>
+                            <td class="py-3 px-4">${a.date}</td>
+                            <td class="py-3 px-4 no-print"><button onclick="deleteRecord('FinanceAdvances','${a.id}')" class="text-rose-600 font-semibold">Delete</button></td>
+                        </tr>`).join("")}
+                    </tbody></table>`;
+            }
+        }
+
+        function renderAdminLogs() {
+            const tbody = document.getElementById("admin-logs-tbody");
+            tbody.innerHTML = APP_STATE.AdminLogs.map(l => `
+                <tr class="hover:bg-slate-50/70">
+                    <td class="py-3 px-4 text-slate-500">${new Date(l.timestamp).toLocaleString()}</td>
+                    <td class="py-3 px-4 font-semibold">${l.actor} <span class="text-slate-400">(${l.role})</span></td>
+                    <td class="py-3 px-4">${l.module}</td>
+                    <td class="py-3 px-4">${l.action}</td>
+                </tr>
+            `).join("");
+        }
+
+        function renderAll() {
+            renderDashboard();
+            renderThursdayReport();
+            renderAdmissions();
+            renderGuardians();
+            renderAffairs();
+            renderAcademic();
+            renderFinance();
+            renderAdminLogs();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // Boot
+        document.addEventListener("DOMContentLoaded", () => {
+            renderAll();
+            syncFromGoogleSheet(false);
+        });
+    </script>
+</body>
+</html>
